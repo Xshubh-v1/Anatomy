@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy Lab</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fffffff2;--ink:#1b2330;--mute:#5d6b7c;--line:#d5dbe3;--acc:#2f7f95;--chip:#e4e9ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a24;--panel:#1b2433f2;--ink:#e8e4dc;--mute:#97a3b4;--line:#2b3547;--acc:#7fc0d4;--chip:#243046}}
+:root[data-theme="dark"]{--bg:#141a24;--panel:#1b2433f2;--ink:#e8e4dc;--mute:#97a3b4;--line:#2b3547;--acc:#7fc0d4;--chip:#243046}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}body{position:relative;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+header{position:absolute;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}header small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}.pill{pointer-events:auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:12px}
+#sheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:46%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px)}
+@media (min-width:820px){#sheet{left:auto;top:56px;width:340px;max-height:none;bottom:12px;right:12px}}
+nav{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;padding:8px;border-radius:10px;font-size:13px;color:var(--mute)}nav button[aria-selected=true]{background:var(--chip);color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.body{overflow:auto;padding:10px 12px 12px}
+.row{display:flex;align-items:center;gap:10px;padding:7px 2px;font-size:14px}.row .lb{flex:1}.row small,.mut{color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=search]{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;margin-bottom:6px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 2px;font-size:14px;border-bottom:1px solid var(--line)}.item small{margin-left:auto;color:var(--mute);white-space:nowrap}
+.sw{appearance:none;width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-pressed=true]{background:var(--acc)}.sw[aria-pressed=true]::after{transform:translateX(16px)}
+.btn,.chip{border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:8px 12px;font-size:13px;margin:6px 6px 0 0}.chip{border-radius:999px;padding:5px 11px;font-size:12px;margin:0 6px 6px 0}
+.seg{display:flex;gap:4px;background:var(--chip);padding:3px;border-radius:12px;margin-bottom:6px}.seg button{flex:1;border:0;background:none;padding:7px;border-radius:9px;font-size:13px}.seg button[aria-pressed=true]{background:var(--panel);font-weight:600;box-shadow:0 1px 3px #0003}
+h2{font-size:18px;margin:2px 0 4px}p{font-size:13px;line-height:1.55;color:var(--mute);margin:6px 0}
+#msg,#credits{position:absolute;inset:60px 16px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px;line-height:1.5;z-index:5}#credits{max-height:70%;overflow:auto}
+@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+.qopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0}.qopt.ok{border-color:#2e9e6b;background:#2e9e6b30}.qopt.bad{border-color:#c0392b;background:#c0392b30}.qopt:disabled{opacity:1;cursor:default}
+.bar{height:6px;background:var(--chip);border-radius:9px;overflow:hidden;margin:6px 0 8px}.bar i{display:block;height:100%;background:var(--acc)}
+#lbl{position:absolute;transform:translate(-50%,-140%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;pointer-events:none;z-index:2;white-space:nowrap}
+</style></head><body>
+<canvas id="c"></canvas><div id="lbl" hidden></div>
+<header><h1>Anatomy Lab<small id="sub">Loading…</small></h1><span style="display:flex;gap:6px"><button class="pill" id="tg">Hide panel</button><button class="pill" id="cr">Credits</button></span></header>
+<div id="msg">Starting…</div><div id="credits" hidden></div>
+<section id="sheet"><nav role="tablist"><button role="tab" data-t="l" aria-selected="true">Layers</button><button role="tab" data-t="s" aria-selected="false">Structures</button><button role="tab" data-t="k" aria-selected="false">Learn</button><button role="tab" data-t="i" aria-selected="false">Info</button></nav><div class="body" id="bd"></div></section>
+<script>
+const $=s=>document.querySelector(s);
+const FILES={male:"atlas.json",female:"atlas-female.json"};
+const OFF={male:["arterial","venous","muscular","connective","lymphatic","integumentary","reproductive"],female:["brain","sensory","muscular","connective","lymphatic","integumentary","reproductive","pregnancy","borrowed","donor-muscle"]};
+const CHIPS={male:["heart","lung","liver","kidney","brain","femur","testis"],female:["uterus","ovary","brain","kidney","heart","lung","bladder"]};
+$("#credits").innerHTML=`<b>Credits and licences</b><p><b>Male body:</b> BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (Mitsuhashi et al., 2009).</p><p><b>Female body:</b> Human Reference Atlas / HuBMAP, 3D Reference Organ Set for Female (Browne and Schlehlein), CC BY 4.0; lower-limb muscles from Andreassen et al., Scientific Data 10, 34 (2023), CC BY 4.0. Bones copied from the male reference are shown in their own layer.</p><p><b>Adaptation:</b> geometry simplified, repacked and recoloured by the open-source Human Atlas project (MIT licence, github.com/ashemag/Human-Atlas). Full details are in ATTRIBUTION.md.</p><p>Educational use only, not for diagnosis or clinical decisions.</p><button class="btn" id="cx">Close</button>`;
+$("#cr").onclick=()=>$("#credits").hidden=false;$("#cx").onclick=()=>$("#credits").hidden=true;
+function msg(t,err){const e=$("#msg");e.textContent=t||"";e.hidden=!t;e.style.color=err?"#c0392b":""}
+const I4=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+const M4={mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o},
+ persp(f,asp,n,fa){const t=1/Math.tan(f/2),o=new Float32Array(16);o[0]=t/asp;o[5]=t;o[10]=(fa+n)/(n-fa);o[11]=-1;o[14]=2*fa*n/(n-fa);return o},
+ look(e,t){let z=[e[0]-t[0],e[1]-t[1],e[2]-t[2]],l=Math.hypot(...z);z=z.map(v=>v/l);let x=[z[2],0,-z[0]];l=Math.hypot(...x);x=x.map(v=>v/l);const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],d=a=>-(a[0]*e[0]+a[1]*e[1]+a[2]*e[2]);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,d(x),d(y),d(z),1])},
+ xf(s,a,d){const o=new Float32Array(16);o[0]=s[0];o[5]=s[1];o[10]=s[2];o[15]=1;for(let k=0;k<3;k++)o[12+k]=a[k]-s[k]*a[k]+d[k];return o}};
+const VS=`#version 300 es
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP,uM;uniform vec3 uOff;out vec3 vN,vW;
+void main(){vec4 w=uM*vec4(aP,1.);w.xyz+=uOff;vW=w.xyz;vN=mat3(uM)*aN;gl_Position=uVP*w;}`;
+const FS=`#version 300 es
+precision highp float;in vec3 vN,vW;uniform vec3 uC,uPick,uEye;uniform float uA,uE;uniform int uMode,uClipOn;uniform vec4 uClip;out vec4 o;
+void main(){if(uClipOn==1&&dot(vW,uClip.xyz)>uClip.w)discard;if(uMode==1){o=vec4(uPick,1.);return;}
+vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<0.)n=-n;
+float h=mix(.35,.85,n.y*.5+.5),k=max(dot(n,normalize(vec3(.5,.8,.7))),0.),k2=max(dot(n,normalize(vec3(-.6,.2,.5))),0.),f=pow(1.-max(dot(n,v),0.),3.),sp=pow(max(dot(n,normalize(normalize(vec3(.5,.8,.7))+v)),0.),40.);
+vec3 c=uC*(h*.58+k*.6+k2*.18)+f*.26*mix(uC,vec3(1.),.6)+sp*.12+uC*uE;o=vec4(c,uA);}`;
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+let gl,pg,U={},cv,W=0,H=0,dpr=1,fbo=null,bg=[.9,.93,.96],dirty=true,loading=false;
+let lungTop=1.43,SYS=[],SYSC={},A=null,items=[],byId={},conc={},chunks=[],home=[0,.9,0],H0=1.7,yaw=0,pit=.05,dist=3,tgt=[0,.9,0],base=3,fl=null,VP;
+const st={ed:null,sys:{},sel:null,grp:null,hid:new Set(),ex:0,xr:0,tab:"l",q:"",br:0,hb:0,cut:{ax:0,pos:.5,flip:0},lab:1,lv:{sys:null,topic:null,mode:null,i:0},quiz:null};
+let bLo=[0,0,0],bHi=[1,1,1],topics=[];
+const narrow=()=>innerWidth<820;
+function frame(pickAt){size();const e=[tgt[0]+dist*Math.cos(pit)*Math.sin(yaw),tgt[1]+dist*Math.sin(pit),tgt[2]+dist*Math.cos(pit)*Math.cos(yaw)];
+ const Pm=M4.persp(.61,W/H,.02,40),sh=$("#sheet").style.display==="none"?[0,0]:narrow()?[0,-.4]:[340/innerWidth,0];Pm[8]=sh[0];Pm[9]=sh[1];VP=M4.mul(Pm,M4.look(e,tgt));
+ gl.useProgram(pg);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,e);setClip();gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);let lm=null,cur=null;
+ const draw=(it,pick)=>{const ck=chunks[it.p.chunk];if(cur!==ck){gl.bindVertexArray(ck.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ck.vbuf);cur=ck}const p=it.p;gl.vertexAttribPointer(0,3,gl.FLOAT,false,12,it.po);gl.vertexAttribPointer(1,3,gl.SHORT,true,6,it.no);
+  const m=it.m||I4;if(lm!==m){gl.uniformMatrix4fv(U.uM,false,m);lm=m}gl.uniform3fv(U.uOff,it.off);
+  if(pick)gl.uniform3f(U.uPick,(it.id&255)/255,(it.id>>8)/255,0);else{gl.uniform3fv(U.uC,it.col);gl.uniform1f(U.uA,it.a);gl.uniform1f(U.uE,it.p.id===st.sel?.3:0)}
+  gl.drawElements(gl.TRIANGLES,p.indexCount,gl.UNSIGNED_INT,it.io)};
+ if(pickAt){gl.bindFramebuffer(gl.FRAMEBUFFER,fbo.f);gl.enable(gl.SCISSOR_TEST);gl.scissor(pickAt[0],pickAt[1],1,1);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.uniform1i(U.uMode,1);gl.depthMask(true);
+  items.forEach(it=>{if(it.vis&&it.a>=.5)draw(it,1)});const px=new Uint8Array(4);gl.readPixels(pickAt[0],pickAt[1],1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.uniform1i(U.uMode,0);
+  const id=px[0]|(px[1]<<8);return id?items[id-1]:null}
+ gl.uniform1i(U.uMode,0);gl.clearColor(bg[0],bg[1],bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ gl.depthMask(true);items.forEach(it=>{if(it.vis&&it.a>=1)draw(it)});gl.depthMask(false);items.forEach(it=>{if(it.vis&&it.a<1)draw(it)});gl.depthMask(true);placeLabel()}
+function size(){dpr=Math.min(devicePixelRatio||1,2);const w=Math.max(1,Math.floor(cv.clientWidth*dpr)),h=Math.max(1,Math.floor(cv.clientHeight*dpr));if(w===W&&h===H)return;W=cv.width=w;H=cv.height=h;
+ if(fbo){gl.deleteFramebuffer(fbo.f);gl.deleteTexture(fbo.t);gl.deleteRenderbuffer(fbo.r)}
+ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+ const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,W,H);
+ const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fbo={f,t,r};dirty=true}
+async function getChunk(c){const r=await fetch(c.gzip);if(!r.ok)throw Error(c.gzip+" returned "+r.status);let b=new Uint8Array(await r.arrayBuffer());
+ if(b[0]===31&&b[1]===139){if(typeof DecompressionStream==="undefined")throw Error("this browser cannot unpack the data files; please update Chrome or Safari");b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())}
+ if(b.length!==c.bytes)throw Error(c.gzip+" is incomplete or damaged");return b.buffer}
+async function loadEd(sex){if(loading)return;loading=true;
+ try{msg("Loading "+sex+" anatomy…");const r=await fetch(FILES[sex]);if(!r.ok)throw Error(FILES[sex]+" returned "+r.status);const a=await r.json();
+  const n=a.packs.length,pk=new Array(n);let done=0;
+  await Promise.all(a.packs.map(async(p,i)=>{pk[i]=await getChunk(p);msg("Loading "+sex+" anatomy… "+(++done)+"/"+n)}));const bufs=a.chunks.map(c=>new Uint8Array(pk[c.pack],c.offset,c.bytes));
+  chunks.forEach(c=>{gl.deleteBuffer(c.vbuf);gl.deleteBuffer(c.ibuf);gl.deleteVertexArray(c.vao)});build(sex,a,bufs);msg("");emit("ready",{edition:sex,count:items.length})}
+ catch(e){msg("Could not load the anatomy data: "+e.message+(location.protocol==="file:"?". Open this page through a web server (for example GitHub Pages), not as a local file.":". Check your connection and reload."),1)}
+ loading=false}
+function build(sex,a,bufs){A=a;st.ed=sex;
+ const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+ items=a.parts.map((p,i)=>{const b=p.bounds;for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],b[0][k]);hi[k]=Math.max(hi[k],b[1][k])}const nm=p.name.toLowerCase();
+  const k=p.system==="respiratory"&&/lung|bronch|pleur/.test(nm)?"lung":/diaphragm/.test(nm)?"dia":(p.system==="skeletal"||p.system==="borrowed")&&/\brib\b|sternum|costal/.test(nm)?"rib":p.system==="cardiac"?"heart":null;
+  return{p,id:i+1,sys:p.system,col:hex((SYSC[p.system]||{}).color||"#aaaaaa"),vis:true,a:1,off:[0,0,0],m:null,k,ctr:[0,1,2].map(j=>(b[0][j]+b[1][j])/2),top:b[1][1]}});
+ chunks=bufs.map((b,ci)=>{const mine=items.filter(it=>it.p.chunk===ci);let vs=0,is=0;mine.forEach(it=>{vs+=(18*it.p.vertexCount+3)&~3;is+=4*it.p.indexCount});
+  const src=b,vb=new Uint8Array(vs),ib=new Uint8Array(is);let vo=0,io=0;
+  mine.forEach(it=>{const p=it.p,vc=p.vertexCount;vb.set(src.subarray(p.positions,p.positions+12*vc),vo);it.po=vo;vo+=12*vc;vb.set(src.subarray(p.normals,p.normals+6*vc),vo);it.no=vo;vo+=6*vc;vo=(vo+3)&~3;ib.set(src.subarray(p.indices,p.indices+4*p.indexCount),io);it.io=io;io+=4*p.indexCount});
+  const vbuf=gl.createBuffer(),ibuf=gl.createBuffer(),vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.bindVertexArray(null);return{vbuf,ibuf,vao}});
+ byId={};items.forEach(it=>byId[it.p.id]=it);const lt=items.filter(i=>i.k==="lung").map(i=>i.top);if(lt.length)lungTop=Math.max(...lt);st.br=items.some(i=>i.k==="lung"||i.k==="dia")?st.br:0;st.hb=items.some(i=>i.k==="heart")?st.hb:0;conc={};a.concepts.forEach(c=>conc[c.id]=c);
+ {const GEN=/anatomical (entity|structure|space|cluster)|organ (part|region|component)|cardinal|whole body|derived|^(structure|entity|body)$/i,seen=new Set();topics=[];
+  a.concepts.forEach(c=>{const ids=c.elements.filter(e=>byId[e]);if(ids.length<3||ids.length>120||GEN.test(c.name))return;const key=ids.slice().sort().join();if(seen.has(key))return;seen.add(key);const cnt={};ids.forEach(e=>cnt[byId[e].sys]=(cnt[byId[e].sys]||0)+1);const sys=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0];topics.push({id:c.id,name:cap(c.name),ids,sys})});
+  topics.sort((x,y)=>x.name.localeCompare(y.name))}
+ bLo=lo;bHi=hi;home=[0,1,2].map(k=>(lo[k]+hi[k])/2);H0=hi[1]-lo[1];base=H0/(2*Math.tan(.305))*1.25*(narrow()?2.15:1);
+ st.sys={};SYS.forEach(s=>st.sys[s.id]=!OFF[sex].includes(s.id));st.sel=null;st.grp=null;st.hid.clear();st.ex=0;st.xr=0;st.q="";st.tab="l";st.quiz=null;st.lv={sys:null,topic:null,mode:null,i:0};st.cut.ax=0;
+ yaw=0;pit=.05;dist=base;tgt=home.slice();$("#sub").textContent=(sex==="male"?"Male":"Female")+" reference body · "+items.length.toLocaleString()+" structures";apply();ui()}
+function apply(){const g=st.grp;items.forEach(it=>{const id=it.p.id;it.vis=!!st.sys[it.sys]&&!st.hid.has(id);let a=it.sys==="integumentary"?.22:1;if(st.xr)a=Math.min(a,.28);
+ if(g){a=g.has(id)?1:.05;if(st.sel&&((st.quiz&&!st.quiz.done)||st.lv.mode==="study"))a=id===st.sel?1:g.has(id)?.25:.05}else if(st.sel)a=id===st.sel?1:.07;it.a=a;it.off=[0,1,2].map(i=>(it.ctr[i]-home[i])*st.ex*.6);if(!st.br&&!st.hb)it.m=null});dirty=true}
+function animate(ts){const t=ts/1000,p=(1-Math.cos(t*2*Math.PI/4.2))/2,beat=Math.pow(Math.max(0,Math.sin(t*2*Math.PI*1.2)),3);
+ items.forEach(it=>{if(!it.k)return;let m=null;
+  if(st.br){if(it.k==="lung")m=M4.xf([1+.05*p,1+.10*p,1+.06*p],[home[0],lungTop,home[2]],[0,0,0]);else if(it.k==="dia")m=M4.xf([1,1,1],[0,0,0],[0,-.028*p,0]);else if(it.k==="rib")m=M4.xf([1,1,1],[0,0,0],[0,.01*p,.014*p])}
+  if(st.hb&&it.k==="heart"){const s=1+.05*beat;m=M4.xf([s,s,s],it.ctr,[0,0,0])}it.m=m})}
+function flyTo(c,d){fl={t0:performance.now(),a:{t:tgt.slice(),d:dist},b:{t:c,d}};dirty=true}
+function pickKey(id){st.sel=id;if(id){const it=byId[id];st.sys[it.sys]=true;st.tab="i"}else st.grp=null;if(id)emit("selected",{id,name:byId[id].p.name,system:byId[id].sys});apply();ui()}
+function ext(it){const b=it.p.bounds;return Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1],b[1][2]-b[0][2])}
+function main(){
+ cv=$("#c");gl=cv.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance"});
+ if(!gl)return msg("The 3D view needs WebGL 2. Please open this page in a recent Chrome or Safari.",1);
+ cv.addEventListener("webglcontextlost",e=>{e.preventDefault();msg("The graphics context was lost. Reload the page to continue.",1)});
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ try{pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg))}catch(e){return msg("Shader error: "+e.message,1)}
+ gl.useProgram(pg);["uVP","uM","uOff","uC","uPick","uEye","uA","uE","uMode","uClip","uClipOn"].forEach(n=>U[n]=gl.getUniformLocation(pg,n));
+ const readBg=()=>{const m=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);if(m)bg=[m[0]/255,m[1]/255,m[2]/255];dirty=true};matchMedia("(prefers-color-scheme: dark)").addEventListener("change",readBg);readBg();
+ addEventListener("resize",()=>{dirty=true});
+ (function loop(ts){requestAnimationFrame(loop);if(fl){const k=Math.min(1,(performance.now()-fl.t0)/450),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;tgt=[0,1,2].map(i=>fl.a.t[i]+(fl.b.t[i]-fl.a.t[i])*e);dist=fl.a.d+(fl.b.d-fl.a.d)*e;if(k>=1)fl=null;dirty=true}
+  if((st.br||st.hb)&&items.length){animate(ts);dirty=true}if(dirty&&!loading&&items.length){dirty=false;try{frame()}catch(e){msg("Rendering error: "+e.message,1)}}})(0);
+ const pts=new Map();let moved=0;
+ cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;fl=null});
+ cv.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===1){if(e.shiftKey||(e.buttons&2))pan(dx,dy);else{yaw-=dx*.006;pit=Math.max(-1.45,Math.min(1.45,pit+dy*.006))}pts.set(e.pointerId,[e.clientX,e.clientY])}
+  else if(pts.size===2){const o=[...pts].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(d1>0&&d0>0)zoom(d0/d1);pan(dx/2,dy/2);pts.set(e.pointerId,[e.clientX,e.clientY])}dirty=true});
+ function pan(dx,dy){const k=dist*.0016,r=[Math.cos(yaw),0,-Math.sin(yaw)];for(let i=0;i<3;i++)tgt[i]+=(-r[i]*dx+(i===1?dy:0))*k}
+ function zoom(f){dist=Math.max(.05,Math.min(10,dist*f));dirty=true}
+ const up=e=>{const was=pts.size===1&&moved<8;pts.delete(e.pointerId);if(was&&e.type==="pointerup"&&items.length){const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*W/r.width),y=H-1-Math.floor((e.clientY-r.top)*H/r.height);const it=frame([x,y]);dirty=true;if(st.quiz)quizTap(it);else pickKey(it?it.p.id:null)}};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("contextmenu",e=>e.preventDefault());cv.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+ $("#tg").onclick=()=>{const s=$("#sheet"),h=s.style.display==="none";s.style.display=h?"":"none";$("#tg").textContent=h?"Hide panel":"Show panel";if(narrow())dist=Math.max(.05,Math.min(10,dist*(h?1/.62:.62)));dirty=true};
+ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(st.tab==="k"&&b.dataset.t!=="k"&&(st.quiz||st.lv.mode))exitQuiz();st.tab=b.dataset.t;ui()});
+ fetch("systems.json").then(r=>{if(!r.ok)throw Error("systems.json returned "+r.status);return r.json()}).then(s=>{SYS=s;s.forEach(x=>SYSC[x.id]=x);return loadEd("male")}).catch(e=>msg("Could not start: "+e.message+(location.protocol==="file:"?". Open this page through a web server (for example GitHub Pages), not as a local file.":""),1))}
+function listFill(){const t=st.q.trim().toLowerCase(),ls=$("#ls"),inf=$("#qi");ls.innerHTML="";if(!t){inf.textContent="Search "+items.length.toLocaleString()+" structures, or try:";return}
+ const hits=items.filter(i=>i.p.name.toLowerCase().includes(t));inf.textContent=hits.length+" match"+(hits.length===1?"":"es")+(hits.length>100?" (showing 100)":"");
+ hits.slice(0,100).forEach(i=>{const b=document.createElement("button");b.className="item";b.innerHTML=`<span class="dot" style="background:${(SYSC[i.sys]||{}).color}"></span>`;b.append(i.p.name);const s=document.createElement("small");s.textContent=(SYSC[i.sys]||{}).name||i.sys;b.append(s);b.onclick=()=>{pickKey(i.p.id);flyTo(i.ctr,Math.max(.12,ext(i)*2.8))};ls.append(b)})}
+function ui(){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===st.tab));const bd=$("#bd");if(!items.length){bd.innerHTML="";return}
+ const sw=(id,on,l)=>`<div class="row"><span class="lb">${l}</span><button class="sw" id="${id}" aria-pressed="${!!on}" aria-label="${l}"></button></div>`;
+ if(st.tab==="l"){const cnt={};items.forEach(i=>cnt[i.sys]=(cnt[i.sys]||0)+1);
+  bd.innerHTML=`<div class="seg"><button data-e="male" aria-pressed="${st.ed==="male"}">Male body</button><button data-e="female" aria-pressed="${st.ed==="female"}">Female body</button></div>`+
+  SYS.filter(s=>cnt[s.id]).map(s=>`<div class="row"><span class="dot" style="background:${s.color}"></span><span class="lb">${s.name} <small>${cnt[s.id]}</small></span><button class="sw" data-s="${s.id}" aria-pressed="${!!st.sys[s.id]}" aria-label="${s.name}"></button></div>`).join("")+
+  sw("xr",st.xr,"X-ray (see through)")+sw("lb",st.lab,"Show name label")+(items.some(i=>i.k==="lung"||i.k==="dia")?sw("br",st.br,"Breathing animation"):"")+(items.some(i=>i.k==="heart")?sw("hb",st.hb,"Heartbeat animation"):"")+`<div class="row"><span class="lb">Explode</span></div><input type="range" id="ex" min="0" max="100" value="${st.ex*100}" aria-label="Explode"><div class="row"><span class="lb">Section tool</span></div><div class="seg">${["Off","Sagittal","Coronal","Transverse"].map((n,i)=>`<button data-c="${i}" aria-pressed="${st.cut.ax===i}">${n}</button>`).join("")}</div>${st.cut.ax?`<input type="range" id="cp" min="0" max="100" value="${st.cut.pos*100}" aria-label="Section position"><button class="btn" id="cf">Flip side</button>`:""}<button class="btn" id="rs">Reset view</button>${st.hid.size?`<button class="btn" id="rh">Restore ${st.hid.size} hidden</button>`:""}`;
+  bd.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{if(b.dataset.e!==st.ed&&!loading)loadEd(b.dataset.e)});
+  bd.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{st.sys[b.dataset.s]=!st.sys[b.dataset.s];apply();ui()});
+  $("#xr").onclick=()=>{st.xr^=1;apply();ui()};const lbb=$("#lb");if(lbb)lbb.onclick=()=>{st.lab^=1;ui();dirty=true};bd.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{st.cut.ax=+b.dataset.c;ui();dirty=true});const cp=$("#cp");if(cp)cp.oninput=()=>{st.cut.pos=cp.value/100;dirty=true};const cf=$("#cf");if(cf)cf.onclick=()=>{st.cut.flip^=1;dirty=true};const bb=$("#br"),hh=$("#hb");if(bb)bb.onclick=()=>{st.br^=1;apply();ui()};if(hh)hh.onclick=()=>{st.hb^=1;apply();ui()};$("#ex").oninput=e=>{st.ex=e.target.value/100;apply()};
+  $("#rs").onclick=()=>{st.quiz=null;st.lv.mode=null;st.cut.ax=0;st.sel=null;st.grp=null;st.ex=0;st.xr=0;yaw=0;pit=.05;dist=base;tgt=home.slice();apply();ui()};const rh=$("#rh");if(rh)rh.onclick=()=>{st.hid.clear();apply();ui()}}
+ else if(st.tab==="s"){bd.innerHTML=`<input type="search" id="q" placeholder="Search structures" aria-label="Search structures"><p id="qi"></p><div>${CHIPS[st.ed].map(c=>`<button class="chip">${c}</button>`).join("")}</div><div id="ls"></div>`;const q=$("#q");q.value=st.q;
+  q.oninput=()=>{st.q=q.value;listFill()};bd.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{st.q=c.textContent;q.value=st.q;listFill()});listFill()}
+ else if(st.tab==="k"){learnUI(bd)}
+ else{const i=st.sel&&byId[st.sel];if(!i){bd.innerHTML="<p>Tap any structure in the 3D view, or search for one, to isolate it, read about it and dissect it piece by piece.</p>";return}
+  const c=conc[i.p.conceptId],els=c?c.elements.filter(e=>byId[e]):[],tx=A.texts[i.p.d]||"",s=SYSC[i.sys]||{};
+  bd.innerHTML=`<h2></h2><p>${s.name||i.sys}${c&&c.name.toLowerCase()!==i.p.name.toLowerCase()?" · part of "+"<span id=cn></span>":""}</p><p id="tx"></p><p class="mut">${i.p.vertexCount.toLocaleString()} vertices · ${(i.p.indexCount/3).toLocaleString()} triangles${i.p.dd?"":" · general system note shown"}</p>
+  <button class="btn" id="fc">Focus</button>${els.length>1?`<button class="btn" id="ig">Isolate group (${els.length})</button>`:""}<button class="btn" id="hd">Hide this piece</button><button class="btn" id="sa">Show all</button>${els.length>1?`<p><b>Pieces in this group</b></p><div id="pl"></div>`:""}`;
+  bd.querySelector("h2").textContent=i.p.name;$("#tx").textContent=tx;const cn=$("#cn");if(cn)cn.textContent=c.name;
+  $("#fc").onclick=()=>flyTo(i.ctr,Math.max(.12,ext(i)*2.8));$("#sa").onclick=()=>{st.sel=null;st.grp=null;apply();ui()};$("#hd").onclick=()=>{st.hid.add(st.sel);st.sel=null;st.tab="l";apply();ui()};
+  const ig=$("#ig");if(ig)ig.onclick=()=>{st.grp=new Set(els);st.els=els;els.forEach(e=>st.sys[byId[e].sys]=true);apply();const b=els.map(e=>byId[e]),mx=[0,1,2].map(k=>Math.max(...b.map(x=>x.p.bounds[1][k]))),mn=[0,1,2].map(k=>Math.min(...b.map(x=>x.p.bounds[0][k])));flyTo([0,1,2].map(k=>(mx[k]+mn[k])/2),Math.max(.15,Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])*2.4))};
+  const pl=$("#pl");if(pl)els.slice(0,150).forEach(e=>{const t=byId[e],b=document.createElement("button");b.className="item";b.innerHTML=`<span class="dot" style="background:${(SYSC[t.sys]||{}).color}"></span>`;b.append(t.p.name);b.onclick=()=>{st.sel=e;st.tab="i";apply();ui();flyTo(t.ctr,Math.max(.1,ext(t)*2.8))};pl.append(b)})}}
+const store={get(){try{return JSON.parse(localStorage.getItem("anatomyLab.v1"))||{}}catch(e){return{}}},set(o){try{localStorage.setItem("anatomyLab.v1",JSON.stringify(o))}catch(e){}}};
+function prog(){const s=store.get();s.l=s.l||{};s.b=s.b||{};return s}
+function markLearned(id){const s=prog(),l=new Set(s.l[st.ed]||[]);l.add(id);s.l[st.ed]=[...l];store.set(s)}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,cls,txt,fn){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(fn)e.onclick=fn;return e}
+function emit(type,data){try{if(parent&&parent!==window)parent.postMessage(Object.assign({source:"anatomy-lab",type},data||{}),"*")}catch(e){}}
+addEventListener("message",e=>{const d=e.data;if(!d||typeof d!=="object"||d.target!=="anatomy-lab"||!items.length)return;try{
+ if(d.type==="edition"&&(d.value==="male"||d.value==="female")&&d.value!==st.ed)loadEd(d.value);
+ else if(d.type==="system"&&SYSC[d.id]){st.sys[d.id]=!!d.on;apply();ui()}
+ else if(d.type==="select"&&typeof d.name==="string"){const t=items.find(i=>i.p.id===d.name||i.p.name.toLowerCase()===d.name.toLowerCase());if(t){pickKey(t.p.id);flyTo(t.ctr,Math.max(.12,ext(t)*2.8))}}}catch(_){}});
+function setClip(){const c=st.cut;if(!c.ax){gl.uniform1i(U.uClipOn,0);return}const k=c.ax===1?0:c.ax===2?2:1,d=bLo[k]+c.pos*(bHi[k]-bLo[k]),n=[0,0,0];n[k]=c.flip?-1:1;gl.uniform1i(U.uClipOn,1);gl.uniform4f(U.uClip,n[0],n[1],n[2],c.flip?-d:d)}
+function placeLabel(){const l=$("#lbl"),it=st.sel&&byId[st.sel];if(!it||!st.lab||(st.quiz&&st.quiz.hide)||!it.vis){l.hidden=true;return}
+ const v=[it.ctr[0]+it.off[0],it.ctr[1]+it.off[1],it.ctr[2]+it.off[2]],m=VP,x=m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12],y=m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13],w=m[3]*v[0]+m[7]*v[1]+m[11]*v[2]+m[15];
+ if(w<=0){l.hidden=true;return}l.textContent=it.p.name;l.style.left=(x/w*.5+.5)*cv.clientWidth+"px";l.style.top=(1-(y/w*.5+.5))*cv.clientHeight+"px";l.hidden=false}
+function focusIds(ids){const b=ids.map(e=>byId[e]),mx=[0,1,2].map(k=>Math.max(...b.map(x=>x.p.bounds[1][k]))),mn=[0,1,2].map(k=>Math.min(...b.map(x=>x.p.bounds[0][k])));flyTo([0,1,2].map(k=>(mx[k]+mn[k])/2),Math.max(.15,Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])*2.4))}
+function showTopic(t){t.ids.forEach(e=>st.sys[byId[e].sys]=true);st.grp=new Set(t.ids);st.sel=null;apply();focusIds(t.ids)}
+function exitQuiz(){st.quiz=null;st.lv.mode=null;st.grp=null;st.sel=null;apply();ui()}
+function studyShow(){const L=st.lv,t=L.topic,id=t.ids[L.i];t.ids.forEach(e=>st.sys[byId[e].sys]=true);st.grp=new Set(t.ids);st.sel=id;apply();flyTo(byId[id].ctr,Math.max(.12,ext(byId[id])*2.8));ui()}
+function mkQ(t,id){const nm=byId[id].p.name;if(Math.random()<.5){const opts=new Set();shuf(t.ids.map(e=>byId[e].p.name).filter(n=>n!==nm)).forEach(n=>{if(opts.size<3)opts.add(n)});shuf(items.filter(i=>i.sys===byId[id].sys&&i.p.name!==nm).map(i=>i.p.name)).forEach(n=>{if(opts.size<3)opts.add(n)});if(opts.size)return{type:"id",id,opts:shuf([nm,...opts])}}return{type:"loc",id}}
+function startQuiz(t){const ids=shuf(t.ids.slice()).slice(0,Math.min(10,t.ids.length));st.lv.mode="quiz";st.quiz={t,q:ids.map(id=>mkQ(t,id)),i:0,score:0,done:false,hide:false};t.ids.forEach(e=>st.sys[byId[e].sys]=true);st.grp=new Set(t.ids);focusIds(t.ids);qShow()}
+function qShow(){const Q=st.quiz,q=Q.q[Q.i];Q.hide=q.type==="id";st.sel=q.type==="id"?q.id:null;apply();if(q.type==="id")flyTo(byId[q.id].ctr,Math.max(.12,ext(byId[q.id])*2.8));ui()}
+function qAnswer(ch){const Q=st.quiz,q=Q.q[Q.i];if(!q||q.ans!==undefined)return;q.ok=q.type==="id"?ch===byId[q.id].p.name:ch===q.id;q.ans=ch==null?"none":ch;if(q.ok){Q.score++;markLearned(q.id)}Q.hide=false;st.sel=q.id;apply();ui()}
+function quizTap(it){const Q=st.quiz,q=Q&&!Q.done&&Q.q[Q.i];if(!q||q.type!=="loc"||q.ans!==undefined||!it)return;qAnswer(it.p.id)}
+function qNext(){const Q=st.quiz;Q.i++;if(Q.i>=Q.q.length)return qFinish();qShow()}
+function qFinish(){const Q=st.quiz,pct=Math.round(100*Q.score/Q.q.length),s=prog(),key=st.ed+"|"+Q.t.id;s.b[key]=Math.max(s.b[key]||0,pct);store.set(s);Q.done=true;Q.pct=pct;Q.hide=false;st.sel=null;apply();emit("quiz-finished",{edition:st.ed,topic:Q.t.name,score:Q.score,total:Q.q.length,percent:pct});ui()}
+function quizUI(bd){const Q=st.quiz;
+ if(Q.done){bd.append(el("h2",null,"Score "+Q.score+" / "+Q.q.length+" ("+Q.pct+"%)"),el("p",null,Q.pct>=80?"Great work. Topic mastered.":"Keep practising: study the topic again, then retry."),el("button","btn","Try again",()=>startQuiz(Q.t)),el("button","btn","Back to topic",exitQuiz));return}
+ const q=Q.q[Q.i];bd.append(el("p","mut","Question "+(Q.i+1)+" of "+Q.q.length+" · score "+Q.score));
+ if(q.type==="id"){bd.append(el("h2",null,"What is the highlighted structure?"));q.opts.forEach(o=>{const b=el("button","qopt",o,()=>qAnswer(o));if(q.ans!==undefined){b.disabled=true;if(o===byId[q.id].p.name)b.classList.add("ok");else if(o===q.ans)b.classList.add("bad")}bd.append(b)})}
+ else{bd.append(el("h2",null,"Tap this structure in the 3D view"),el("p",null,byId[q.id].p.name));if(q.ans===undefined)bd.append(el("button","btn","Show me the answer",()=>qAnswer(null)))}
+ if(q.ans!==undefined){bd.append(el("p",null,q.ok?"Correct.":q.type==="loc"&&q.ans!=="none"?"Not quite. You tapped "+byId[q.ans].p.name+". The highlighted one is "+byId[q.id].p.name+".":"The answer is "+byId[q.id].p.name+"."),el("button","btn",Q.i+1<Q.q.length?"Next question":"See score",qNext))}
+ bd.append(el("button","btn","Stop quiz",exitQuiz))}
+function studyUI(bd){const L=st.lv,t=L.topic,it=byId[t.ids[L.i]];bd.append(el("p","mut","Structure "+(L.i+1)+" of "+t.ids.length),el("h2",null,it.p.name),el("p",null,A.texts[it.p.d]||""));
+ if(L.i>0)bd.append(el("button","btn","Previous",()=>{L.i--;studyShow()}));
+ bd.append(el("button","btn",L.i+1<t.ids.length?"Got it, next":"Got it, finish",()=>{markLearned(it.p.id);if(L.i+1<t.ids.length){L.i++;studyShow()}else{L.mode=null;ui()}}),el("button","btn","Stop",()=>{L.mode=null;st.sel=null;apply();ui()}))}
+function learnUI(bd){const L=st.lv,s=prog(),ls=new Set(s.l[st.ed]||[]);bd.innerHTML="";
+ if(st.quiz&&L.mode==="quiz")return quizUI(bd);if(L.mode==="study"&&L.topic)return studyUI(bd);
+ if(L.topic){const t=L.topic,n=t.ids.length,k=t.ids.filter(e=>ls.has(e)).length,best=s.b[st.ed+"|"+t.id],bar=el("div","bar"),fill=document.createElement("i");fill.style.width=100*k/n+"%";bar.append(fill);
+  bd.append(el("h2",null,t.name),el("p",null,((SYSC[t.sys]||{}).name||t.sys)+" · "+n+" structures · "+k+" learned"+(best!=null?" · best quiz "+best+"%":"")),bar,el("button","btn","Show topic",()=>showTopic(t)),el("button","btn","Study",()=>{L.mode="study";L.i=0;studyShow()}),el("button","btn","Quiz",()=>startQuiz(t)),el("button","btn","Back",()=>{L.topic=null;st.grp=null;st.sel=null;apply();ui()}));return}
+ const mastered=Object.keys(s.b).filter(k=>k.startsWith(st.ed+"|")&&s.b[k]>=80).length;
+ bd.append(el("p",null,"Learned "+ls.size+" of "+items.length.toLocaleString()+" structures · topics mastered "+mastered+". Pick a system, then a topic to show, study or take a quiz on."));
+ SYS.forEach(sy=>{const ts=topics.filter(t=>t.sys===sy.id);if(!ts.length)return;const open=L.sys===sy.id,b=el("button","item",null,()=>{L.sys=open?null:sy.id;ui()}),d=el("span","dot");d.style.background=sy.color;b.append(d,sy.name,el("small",null,ts.length+" topics"+(open?" ▾":" ▸")));bd.append(b);
+  if(open)ts.forEach(t=>{const k=t.ids.filter(e=>ls.has(e)).length,bst=s.b[st.ed+"|"+t.id],r=el("button","item",null,()=>{L.topic=t;ui()});r.style.paddingLeft="18px";r.append(t.name,el("small",null,k+"/"+t.ids.length+(bst>=80?" ★":"")));bd.append(r)})})}
+window.__lab={topicsN:()=>topics.length,st,get n(){return items.length},get items(){return items},get ready(){return !loading&&items.length>0},frame:()=>{dirty=true},cam:(y,p)=>{yaw=y;pit=p;dirty=true},load:loadEd};
+try{main()}catch(e){msg("Something went wrong while starting: "+e.message,1)}
+</script></body></html>
